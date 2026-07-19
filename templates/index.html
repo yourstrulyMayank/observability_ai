@@ -1,0 +1,61 @@
+{%extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block subtitle %}Your autonomous desktop workforce, at a glance.{% endblock %}
+
+{% block content %}
+<section class="grid grid-4">
+    <div class="stat-card">
+        <span class="stat-label">Workflows</span>
+        <span class="stat-value" id="statWorkflows">-</span>
+        <span class="stat-hint">recorded routines</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Ollama</span>
+        <span class="stat-value" id="statOllama">-</span>
+        <span class="stat-hint" id="statModel">model</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Recorder</span>
+        <span class="stat-value" id="statRecorder">-</span>
+        <span class="stat-hint">input capture</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Player</span>
+        <span class="stat-value" id="statPlayer">-</span>
+        <span class="stat-hint">automation engine</span>
+    </div>
+</section>
+
+<section class="grid grid-2 mt-24">
+    <div class="card">
+        <div class="card-head">
+            <h2>How it works</h2>
+        </div>
+        <ol class="steps-list">
+            <li><b>Record</b> a daily task - clicks, keystrokes and screen are captured.</li>
+            <li>O2A <b>auto-describes</b> the recording using you local Ollama model.</li>
+            <li>Save it as a reusable <b>workflow</b>.</li>
+            <li>Tell the <b>Agent</b> what you need - it plans and runs the right workflows autonomously.</li>
+        </ol>
+        <div class="card-actions">
+            <a href="{{ url_for('record_page') }}" class="btn btn-primary">Record a task</a>
+            <a href="{{ url_for('agent_page') }}" class="btn btn-ghost">Ask the agent</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>Recent workflows</h2>        
+            <a href="{{ url_for('workflows_page') }}" class="link">View all workflows</a>
+        </div>
+        <div id="recentList" class="recent-list">
+            <div class="empty muted">Loading...</div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>O2A.inintDashboard();</script>
+{% endblock %}
+        

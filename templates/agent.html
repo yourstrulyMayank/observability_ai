@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Agent{% endblock %}
+{% block subtitle %}Describe what you need. O2A plans and executes.{% endblock %}
+
+{% block content %}
+<section class="agent-wrap">
+  <div class="prompt-card">
+    <textarea id="demand" rows="3"
+      placeholder="e.g. It's morning - do my daily startup routine and send the standup email."></textarea>
+    <div class="prompt-row">
+      <select id="modelSelect" class="select"><option value="">Default model</option></select>
+      <button id="btnPlan" class="btn btn-primary">Plan ✦</button>
+    </div>
+    <div class="suggestions" id="suggestions">
+      <button class="suggestion">Run my morning routine</button>
+      <button class="suggestion">Generate and send the weekly report</button>
+      <button class="suggestion">Reconcile today's invoices</button>
+    </div>
+  </div>
+
+  <div id="planPanel" class="card plan-card" hidden>
+    <div class="card-head">
+      <h2>Proposed plan</h2>
+      <span class="confidence" id="confidence"></span>
+    </div>
+    <p id="reasoning" class="muted reasoning"></p>
+    <div id="clarify" class="callout callout-warn" hidden></div>
+    <ol id="planSteps" class="plan-steps"></ol>
+    <div class="card-actions">
+      <button id="btnRun" class="btn btn-primary btn-lg">► Execute plan</button>
+      <button id="btnReplan" class="btn btn-ghost">Discard</button>
+    </div>
+  </div>
+
+  <div id="runPanel" class="card" hidden>
+    <div class="card-head"><h2>Execution log</h2></div>
+    <div id="runLog" class="run-log"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>O2A.initAgent();</script>
+{% endblock %}

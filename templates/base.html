@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>O2A - Workflow Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">02</div>
+                <div class="brand-text">
+                    <span class="brand-title">O2A</span>
+                    <span class="brand-sub">Workflow Agent</span>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a href="{{ url_for('index')}}" class="nav-item {{ 'active' if active=='dashboard' }}">
+                    <span class="nav-ico">🏠</span> Dashboard
+                </a>
+                <a href="{{ url_for('record_page')}}" class="nav-item {{ 'active' if active=='record' }}">
+                    <span class="nav-ico">🎬</span> Record
+                </a>
+                <a href="{{ url_for('agent_page')}}" class="nav-item {{ 'active' if active=='agent' }}">
+                    <span class="nav-ico">🤖</span> Agent
+                </a>
+                <a href="{{ url_for('workflows_page')}}" class="nav-item {{ 'active' if active=='workflows' }}">
+                    <span class="nav-ico">📂</span> Workflows
+                </a>
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="status-chip" id="ollamaChip">
+                    <span class="dot"></span>
+                    <span id="ollamaLabl">Checking...</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header class="topbar">
+                <div>
+                    <h1 class="page-title">{% block title %}{% endblock %}</h1>
+                    <p class="page-sub">{% block subtitle %}{% endblock %}</p>
+                </div>
+                <div class="topbar-actions">
+                    {% block actions %}{% endblock %}
+                </div>
+            </header>
+
+            <div class="page-body">
+                {% endblock content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
+
+                 

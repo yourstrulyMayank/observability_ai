@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Record{% endblock %}
+{% block subtitle %}Capture a task once. Let the agent repeat it forever.{% endblock %}
+
+{% block content %}
+<section class="grid grid-2">
+  <div class="card record-card">
+    <div class="record-visual">
+      <div class="pulse" id="pulse"></div>
+      <div class="record-timer" id="timer">00:00</div>
+      <div class="record-state" id="recState">Ready to record</div>
+    </div>
+
+    <div class="record-meta" id="recMeta">
+      <div class="meta-row"><span>Events captured</span><b id="evtCount">0</b></div>
+      <div class="meta-row"><span>Input capture</span><b id="capState">-</b></div>
+    </div>
+
+    <div class="record-controls">
+      <button id="btnStart" class="btn btn-primary btn-lg">Start recording</button>
+      <button id="btnStop" class="btn btn-danger btn-lg" disabled>Stop</button>
+    </div>
+    <p class="hint muted">Tip: move your mouse to a screen corner during playback to abort instantly (fail-safe).</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Save details</h2></div>
+    <label class="field">
+      <span>Workflow name</span>
+      <input id="wfName" type="text" placeholder="e.g. Send daily standup email" />
+    </label>
+    <label class="field">
+      <span>Description <em class="muted">(optional - auto-generated if empty)</em></span>
+      <textarea id="wfDesc" rows="3" placeholder="What does this task accomplish?"></textarea>
+    </label>
+    <label class="field">
+      <span>Tags <em class="muted">(comma separated)</em></span>
+      <input id="wfTags" type="text" placeholder="email, reporting, morning" />
+    </label>
+    <div class="callout" id="saveNote">
+      Recording will be saved automatically when you press <b>Stop</b>.
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>O2A.initRecord();</script>
+{% endblock %}

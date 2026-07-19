@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Workflows{% endblock %}
+{% block subtitle %}Your library of recorded, repeatable tasks.{% endblock %}
+{% block actions %}
+<button class="btn btn-ghost" id="btnStopPlay">Stop playback</button>
+<a href="{{ url_for('record_page') }}" class="btn btn-primary">+ New recording</a>
+{% endblock %}
+
+{% block content %}
+<div class="playbar" id="playbar" hidden>
+  <span class="dot dot-live"></span>
+  <span id="playbarText">Playing...</span>
+  <div class="playbar-track"><div class="playbar-fill" id="playbarFill"></div></div>
+</div>
+
+<section id="wfGrid" class="grid grid-3">
+  <div class="empty muted">Loading workflows...</div>
+</section>
+
+<!-- Detail drawer -->
+<div class="drawer-scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-head">
+    <h2 id="dName">Workflow</h2>
+    <button class="icon-btn" id="dClose">X</button>
+  </div>
+  <div class="drawer-body">
+    <p id="dDesc" class="muted"></p>
+    <div class="chips" id="dTags"></div>
+    <div class="meta-grid">
+      <div><span>Events</span><b id="dEvents">0</b></div>
+      <div><span>Duration</span><b id="dDuration">0s</b></div>
+      <div><span>Created</span><b id="dCreated">-</b></div>
+    </div>
+    <h3>Event timeline</h3>
+    <div class="timeline" id="dTimeline"></div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-danger-ghost" id="dDelete">Delete</button>
+    <button class="btn btn-primary" id="dPlay">▶ Run workflow</button>
+  </div>
+</aside>
+{% endblock %}
+
+{% block scripts %}
+<script>O2A.initWorkflows();</script>
+{% endblock %}
