@@ -1,0 +1,6 @@
+Account number	Customer	Type	Starting balance
+1002340015	John Mehta	Savings	$45,230.00
+1005671122	Priya Singh	Current	$128,900.50
+1008903341	Karan Verma	Savings	$3,400.00
+1001120098	Fatima Noor	Savings	$76,500.75
+1009984412	Rahul Deshpande	Current	$512,340.00

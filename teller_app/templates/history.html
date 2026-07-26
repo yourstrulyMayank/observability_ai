@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Transaction History{% endblock %}
+{% block page_title %}Transaction History{% endblock %}
+{% block page_sub %}All deposits &amp; withdrawals processed this session{% endblock %}
+
+{% block content %}
+<div class="card" style="padding:0;">
+  {% if txns %}
+  <table class="txn-table">
+    <thead>
+      <tr><th>Transaction ID</th><th>Type</th><th>Account</th><th>Customer</th><th>Amount</th><th>Balance after</th><th>Teller</th><th>Time</th></tr>
+    </thead>
+    <tbody>
+      {% for t in txns %}
+      <tr>
+        <td class="mono">{{ t.id }}</td>
+        <td><span class="badge badge-{{ t.type }}">{{ t.type|capitalize }}</span></td>
+        <td class="mono">{{ t.account_number }}</td>
+        <td>{{ t.customer_name }}</td>
+        <td>${{ '{:,.2f}'.format(t.amount) }}</td>
+        <td>${{ '{:,.2f}'.format(t.balance_after) }}</td>
+        <td>{{ t.teller }}</td>
+        <td>{{ t.timestamp }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding:30px 20px; color:var(--muted); font-size:13px;">No transactions have been processed yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

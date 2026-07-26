@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Teller Workstation{% endblock %} · Meridian Trust Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">MT</div>
+        <div class="brand-text">
+          <div class="brand-name">Meridian Trust</div>
+          <div class="brand-sub">TELLER WORKSTATION</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-label">Overview</div>
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}" id="nav-dashboard">
+          <span class="dot"></span> Dashboard
+        </a>
+
+        <div class="nav-label">Transactions</div>
+        <a href="{{ url_for('deposit') }}" class="{{ 'active' if request.endpoint == 'deposit' }}" id="nav-deposit">
+          <span class="dot"></span> New Deposit
+        </a>
+        <a href="{{ url_for('withdrawal') }}" class="{{ 'active' if request.endpoint == 'withdrawal' }}" id="nav-withdrawal">
+          <span class="dot"></span> New Withdrawal
+        </a>
+        <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' }}" id="nav-history">
+          <span class="dot"></span> Transaction History
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        {{ branch_name }}<br>
+        Demo build · not connected to a real core banking system
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+          <div class="page-sub">{% block page_sub %}{% endblock %}</div>
+        </div>
+        <div class="teller-chip">
+          <div class="teller-avatar">{{ teller_initials }}</div>
+          <div class="who">
+            {{ teller_name }}<br>
+            <span class="role">Teller · Window 3</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

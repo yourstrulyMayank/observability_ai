@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Receipt{% endblock %}
+{% block page_title %}Transaction Complete{% endblock %}
+{% block page_sub %}{{ txn.id }}{% endblock %}
+
+{% block content %}
+<div class="receipt-wrap">
+  <div class="receipt-card" id="receipt">
+    <div class="receipt-head">
+      <div class="check">&#10003;</div>
+      <div class="type">{{ txn.type }} confirmed</div>
+      <div class="amount">${{ '{:,.2f}'.format(txn.amount) }}</div>
+    </div>
+    <div class="receipt-body">
+      <div class="receipt-row"><span class="k">Transaction ID</span><span class="v mono">{{ txn.id }}</span></div>
+      <div class="receipt-row"><span class="k">Account number</span><span class="v mono">{{ txn.account_number }}</span></div>
+      <div class="receipt-row"><span class="k">Customer</span><span class="v">{{ txn.customer_name }}</span></div>
+      <div class="receipt-row"><span class="k">Balance after</span><span class="v">${{ '{:,.2f}'.format(txn.balance_after) }}</span></div>
+      <div class="receipt-row"><span class="k">Teller</span><span class="v">{{ txn.teller }}</span></div>
+      <div class="receipt-row"><span class="k">Branch</span><span class="v">{{ txn.branch }}</span></div>
+      <div class="receipt-row"><span class="k">Date &amp; time</span><span class="v">{{ txn.timestamp }}</span></div>
+      {% if txn.note %}
+      <div class="receipt-row"><span class="k">Note</span><span class="v">{{ txn.note }}</span></div>
+      {% endif %}
+    </div>
+    <div class="receipt-actions no-print">
+      <button class="btn btn-secondary" onclick="window.print()">Print receipt</button>
+      <a class="btn btn-primary btn-block" href="{{ url_for('dashboard') }}" id="new-transaction-link">Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
