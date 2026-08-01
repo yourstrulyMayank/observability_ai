@@ -4,6 +4,7 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 WORKFLOWS_DIR = os.path.join(DATA_DIR, "workflows")
 SCREENSHOTS_DIR = os.path.join(DATA_DIR, "screenshots")
+CAPTURE_SCREENSHOTS = True
 
 #Make sure the storage folders exist on import.
 for _d in (DATA_DIR, WORKFLOWS_DIR, SCREENSHOTS_DIR):

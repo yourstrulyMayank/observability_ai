@@ -21,10 +21,10 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
-
+from flask_cors import CORS
 app = Flask(__name__)
 app.secret_key = "demo-only-not-for-production"
-
+CORS(app, resources={r"/api/*": {"origins": "*"}})
 CURRENT_TELLER = "Aisha Rahman"
 CURRENT_BRANCH = "Meridian Trust Bank -- Riverside Branch (#0417)"
 

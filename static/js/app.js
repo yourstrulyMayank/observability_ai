@@ -83,7 +83,7 @@ const O2A = (() => {
     refreshChip();
     const btnStart = $("#btnStart"), btnStop = $("#btnStop");
     const card = $(".record-card");
-    let poll;
+    let poll, pendingEvents = [], pendingDuration = 0;
 
     async function tick() {
       try {
@@ -110,20 +110,62 @@ const O2A = (() => {
 
     btnStop.addEventListener("click", async () => {
       clearInterval(poll);
-      const body = {
-        name: $("#wfName").value.trim(),
-        description: $("#wfDesc").value.trim(),
-        tags: $("#wfTags").value.split(",").map(t => t.trim()).filter(Boolean),
-      };
       try {
-        const r = await api("/api/record/stop", { method: "POST", body: JSON.stringify(body) });
+        const r = await api("/api/record/stop", { method: "POST" });
         card.classList.remove("live");
-        $("#recState").textContent = "Saved ✓";
+        $("#recState").textContent = "Stopped — tag any variable fields below";
         btnStart.disabled = false; btnStop.disabled = true;
-        toast(`Saved "${r.workflow.name}"`);
-        $("#wfName").value = ""; $("#wfDesc").value = ""; $("#wfTags").value = "";
+        pendingEvents = r.events || [];
+        pendingDuration = r.duration || 0;
+        renderParamTagPanel(pendingEvents);
       } catch (e) { toast(e.message, true); }
     });
+
+    function renderParamTagPanel(events) {
+      const panel = $("#paramTagPanel");
+      if (!panel) return;
+      panel.hidden = false;
+      const fills = events.filter(e => e.type === "fill");
+      $("#paramTagList").innerHTML = fills.length
+        ? fills.map((e) => `
+          <div class="param-row">
+            <span class="param-selector">${esc(e.selector)}</span>
+            <span class="param-value">"${esc(e.value)}"</span>
+            <input type="text" class="param-name-input" data-selector="${esc(e.selector)}"
+                   placeholder="leave blank for fixed value, or name it e.g. amount">
+          </div>`).join("")
+        : `<div class="muted">No fillable fields recorded.</div>`;
+      $("#btnSaveRecording").disabled = false;
+    }
+
+    const btnSave = $("#btnSaveRecording");
+    if (btnSave) {
+      btnSave.addEventListener("click", async () => {
+        const paramMap = {};
+        $$(".param-name-input").forEach(inp => {
+          const name = inp.value.trim();
+          if (name) paramMap[inp.dataset.selector] = name;
+        });
+        const taggedEvents = pendingEvents.map(e =>
+          (e.type === "fill" && paramMap[e.selector]) ? { ...e, param: paramMap[e.selector] } : e
+        );
+        const body = {
+          name: $("#wfName").value.trim(),
+          description: $("#wfDesc").value.trim(),
+          tags: $("#wfTags").value.split(",").map(t => t.trim()).filter(Boolean),
+          duration: pendingDuration,
+          events: taggedEvents,
+        };
+        try {
+          const r = await api("/api/record/save", { method: "POST", body: JSON.stringify(body) });
+          $("#recState").textContent = "Saved ✓";
+          toast(`Saved "${r.workflow.name}"`);
+          $("#wfName").value = ""; $("#wfDesc").value = ""; $("#wfTags").value = "";
+          $("#paramTagPanel").hidden = true;
+          pendingEvents = []; pendingDuration = 0;
+        } catch (e) { toast(e.message, true); }
+      });
+    }
 
     tick();
   }
@@ -143,6 +185,7 @@ const O2A = (() => {
             <h3>${esc(w.name)}</h3>
             <div class="wf-desc">${esc(w.description || "No description.")}</div>
             <div class="chips">${(w.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+            ${(w.parameters && w.parameters.length) ? `<div class="chips params">${w.parameters.map(p => `<span class="chip param-chip">${esc(p)}</span>`).join("")}</div>` : ""}
             <div class="wf-foot">
               <span class="wf-meta">${w.event_count} events • ${Math.round(w.duration)}s</span>
               <span class="link">Details -></span>
@@ -173,6 +216,7 @@ const O2A = (() => {
       if (e.type === "click") { label = "click"; cls = "tl-click"; detail = `${e.button} @ ${e.x}, ${e.y}`; }
       else if (e.type === "key") { label = "key"; cls = "tl-key"; detail = e.key; }
       else if (e.type === "scroll") { label = "scroll"; cls = "tl-scroll"; detail = `dy ${e.dy}`; }
+      else if (e.type === "fill") { label = "fill"; cls = "tl-key"; detail = e.param ? `${e.selector} = "${e.value}" [${e.param}]` : `${e.selector} = "${e.value}"`; }
       else { label = e.type; cls = "tl-scroll"; detail = ""; }
       return `<div class="tl-item"><span class="tl-badge ${cls}">${label}</span><span>${esc(detail)}</span><span class="tl-time">${(e.t||0).toFixed(2)}s</span></div>`;
     }
@@ -262,7 +306,13 @@ const O2A = (() => {
 
       const steps = plan.steps || [];
       $("#planSteps").innerHTML = steps.length
-        ? steps.map(s => `<li><div><div class="plan-step-name">${esc(s.name)}</div><div class="plan-step-why">${esc(s.why || "")}</div></div></li>`).join("")
+        ? steps.map(s => {
+            const paramEntries = Object.entries(s.params || {});
+            const paramStr = paramEntries.length
+              ? `<div class="plan-step-params">${paramEntries.map(([k, v]) => `<span class="chip param-chip">${esc(k)} = "${esc(v)}"</span>`).join("")}</div>`
+              : "";
+            return `<li><div><div class="plan-step-name">${esc(s.name)}</div><div class="plan-step-why">${esc(s.why || "")}</div>${paramStr}</div></li>`;
+          }).join("")
         : `<li class="plan-step-name muted">No matching workflow found.</li>`;
       $("#btnRun").disabled = steps.length === 0;
     }

@@ -37,8 +37,17 @@
       <span>Tags <em class="muted">(comma separated)</em></span>
       <input id="wfTags" type="text" placeholder="email, reporting, morning" />
     </label>
+
+    <div id="paramTagPanel" hidden>
+      <hr />
+      <h3>Tag variable fields</h3>
+      <p class="muted">Leave blank to keep the recorded value fixed. Name a field (e.g. "amount", "account") to let the agent fill it in dynamically.</p>
+      <div id="paramTagList"></div>
+    </div>
+
+    <button id="btnSaveRecording" class="btn btn-primary" disabled>Save workflow</button>
     <div class="callout" id="saveNote">
-      Recording will be saved automatically when you press <b>Stop</b>.
+      Press <b>Stop</b> to finish recording, then tag any variable fields and save.
     </div>
   </div>
 </section>

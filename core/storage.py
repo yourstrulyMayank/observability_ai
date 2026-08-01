@@ -38,6 +38,10 @@ def save_workflow(workflow: Dict[str, Any]) -> Dict[str, Any]:
     """Persist a workflow dict, filling in id/created_at when missing."""
     workflow.setdefault("id", new_id())
     workflow.setdefault("created_at", datetime.now().isoformat(timespec="seconds"))
+    workflow["parameters"] = sorted({
+        e["param"] for e in workflow.get("events", [])
+        if e.get("type") == "fill" and e.get("param")
+    })
     with open(_path_for(workflow["id"]), "w", encoding="utf-8") as fh:
         json.dump(workflow, fh, indent=2)
     return workflow

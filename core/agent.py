@@ -17,11 +17,17 @@ PLANNER_SYSTEM = """You are O2A, an autonomous desktop-automation planner.
 You help an employee by deciding which pre-recorded workflows to run to satisfy
 a request. You NEVER invent workflows that are not in the provided catalogue.
 
+Each workflow may declare named parameters (e.g. "amount", "account"). When a
+workflow is used, extract concrete values for its parameters from the
+employee's request and include them in "params". If a parameter's value isn't
+mentioned in the request, omit it (the recorded default will be used instead).
+
 Respond ONLY with a JSON object of this exact shape:
 {
   "reasoning": "short explanation of your plan",
   "steps": [
-    {"workflow_id": "<id from catalogue>", "why": "why this step is needed"}
+    {"workflow_id": "<id from catalogue>", "why": "why this step is needed",
+     "params": {"<param_name>": "<extracted value>"}}
   ],
   "confidence": 0.0-1.0,
   "needs_clarification": false,
@@ -43,10 +49,11 @@ class Agent:
         lines = []
         for wf in workflows:
             tags = ", ".join(wf.get("tags", [])) or "none"
+            params = ", ".join(wf.get("parameters", [])) or "none"
             lines.append(
                 f"- id={wf['id']} | name=\"{wf['name']}\" | "
                 f"steps={wf['event_count']} | tags=[{tags}] | "
-                f"desc=\"{wf.get('description', '')}\""
+                f"params=[{params}] | desc=\"{wf.get('description', '')}\""
             )
         return "\n".join(lines)
 
@@ -84,12 +91,17 @@ class Agent:
             wf = storage.get_workflow(step.get("workflow_id", ""))
             if wf is None:
                 continue
+            allowed = set(wf.get("parameters", []))
+            raw_params = step.get("params", {}) if isinstance(step.get("params"), dict) else {}
+            params = {k: v for k, v in raw_params.items() if k in allowed}
             enriched.append(
                 {
                     "workflow_id": wf["id"],
                     "name": wf.get("name", "Untitled"),
                     "why": step.get("why", ""),
                     "event_count": len(wf.get("events", [])),
+                    "parameters": wf.get("parameters", []),
+                    "params": params,
                 }
             )
             

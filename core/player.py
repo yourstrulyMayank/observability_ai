@@ -1,62 +1,27 @@
-"""Replay recorded workflows using ``pyautogui``.
+"""Playwright-based Web Workflow Player.
 
-The player walks the event list, honouring (capped) inter-event timing so the
-replay feels natural, and exposes a small status object so the UI can show
-progress. Playback runs on a background thread and can be stopped early.
+Executes recorded DOM events (navigations, fills, clicks) using Playwright.
 """
+
 from __future__ import annotations
 
 import threading
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-import config
-
 try:
-    import pyautogui
+    from playwright.sync_api import sync_playwright
 
-    pyautogui.FAILSAFE = True  # slam mouse to a corner to abort.
-    pyautogui.PAUSE = config.PLAYBACK_PAUSE
     _PLAY_AVAILABLE = True
     _PLAY_ERROR = None
-except Exception as exc:  # pragma: no cover - environment dependent
-    pyautogui = None  # type: ignore
+except Exception as exc:
+    sync_playwright = None  # type: ignore
     _PLAY_AVAILABLE = False
     _PLAY_ERROR = str(exc)
 
 
-# Map recorder key tokens (see recorder._key_to_str) to pyautogui key names.
-_SPECIAL_KEYS = {
-    "<enter>": "enter",
-    "<space>": "space",
-    "<tab>": "tab",
-    "<backspace>": "backspace",
-    "<delete>": "delete",
-    "<esc>": "esc",
-    "<up>": "up",
-    "<down>": "down",
-    "<left>": "left",
-    "<right>": "right",
-    "<home>": "home",
-    "<end>": "end",
-    "<page_up>": "pageup",
-    "<page_down>": "pagedown",
-    "<shift>": "shift",
-    "<shift_r>": "shift",
-    "<ctrl>": "ctrl",
-    "<ctrl_l>": "ctrl",
-    "<ctrl_r>": "ctrl",
-    "<alt>": "alt",
-    "<alt_l>": "alt",
-    "<alt_r>": "alt",
-    "<alt_gr>": "altright",
-    "<cmd>": "winleft",
-    "<cmd_r>": "winright",
-    "<caps_lock>": "capslock",
-}
-
-
 class Player:
+
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._playing = False
@@ -91,54 +56,42 @@ class Player:
         with self._lock:
             self._stop_flag = True
 
-    # ---------------------------------------------------------------- execution
-    def _run_event(self, event: Dict[str, Any]) -> None:
-        etype = event.get("type")
-        if etype == "click":
-            pyautogui.click(x=event["x"], y=event["y"], button=event.get("button", "left"))
-        elif etype == "scroll":
-            pyautogui.scroll(int(event.get("dy", 0)) * 100, x=event.get("x"), y=event.get("y"))
-        elif etype == "key":
-            token = event.get("key", "")
-            if token in _SPECIAL_KEYS:
-                pyautogui.press(_SPECIAL_KEYS[token])
-            elif token.startswith("<") and token.endswith(">"):
-                # Unknown special key: best-effort strip and press.
-                pyautogui.press(token.strip("<>"))
-            elif len(token) == 1:
-                pyautogui.typewrite(token)
-        elif etype == "move":
-            pyautogui.moveTo(event["x"], event["y"])
-        elif etype == "type":
-            pyautogui.typewrite(event.get("text", ""), interval=0.02)
-
     def _play_loop(
         self,
         events: List[Dict[str, Any]],
         speed: float,
+        params: Optional[Dict[str, str]],
         on_done: Optional[Callable[[], None]],
     ) -> None:
+        params = params or {}
         try:
-            # Lead time so the user can bring their target window to the front.
-            time.sleep(2.0)
-            prev_t = 0.0
-            for idx, event in enumerate(events):
-                with self._lock:
-                    if self._stop_flag:
-                        break
-                    self._current = idx + 1
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                page = browser.new_page()
 
-                gap = event.get("t", prev_t) - prev_t
-                prev_t = event.get("t", prev_t)
-                gap = max(0.0, min(gap, config.MAX_EVENT_GAP)) / max(speed, 0.1)
-                if gap:
-                    time.sleep(gap)
+                for idx, event in enumerate(events):
+                    with self._lock:
+                        if self._stop_flag:
+                            break
+                        self._current = idx + 1
 
-                try:
-                    self._run_event(event)
-                except Exception:
-                    # Never let a single bad event kill the whole replay.
-                    continue
+                    etype = event.get("type")
+                    selector = event.get("selector")
+
+                    if etype == "navigate":
+                        page.goto(event["url"])
+                    elif etype == "fill":
+                        value = params.get(event.get("param"), event.get("value", ""))
+                        page.fill(selector, str(value))
+                        page.locator(selector).blur()
+                    elif etype == "click":
+                        page.click(selector)
+
+                    time.sleep(0.4 / max(speed, 0.1))
+
+                browser.close()
+        except Exception as exc:
+            print(f"[Player Error] {exc}")
         finally:
             with self._lock:
                 self._playing = False
@@ -150,16 +103,19 @@ class Player:
         self,
         workflow: Dict[str, Any],
         speed: float = 1.0,
+        params: Optional[Dict[str, str]] = None,
         on_done: Optional[Callable[[], None]] = None,
     ) -> Dict[str, Any]:
         if not _PLAY_AVAILABLE:
             return {"ok": False, "error": f"Playback unavailable: {_PLAY_ERROR}"}
+
         with self._lock:
             if self._playing:
                 return {"ok": False, "error": "Already playing a workflow"}
             events = workflow.get("events", [])
             if not events:
                 return {"ok": False, "error": "Workflow has no events"}
+
             self._playing = True
             self._stop_flag = False
             self._current = 0
@@ -167,7 +123,9 @@ class Player:
             self._workflow_name = workflow.get("name", "")
 
         thread = threading.Thread(
-            target=self._play_loop, args=(events, speed, on_done), daemon=True
+            target=self._play_loop,
+            args=(events, speed, params, on_done),
+            daemon=True,
         )
         thread.start()
         return {"ok": True, "total": self._total}

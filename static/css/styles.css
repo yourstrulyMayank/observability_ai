@@ -167,6 +167,19 @@ body {
 .icon-btn { border: none; background: var(--line-2); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px; color: var(--ink-2); }
 .icon-btn:hover { background: var(--line); }
 
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+.param-info { display: flex; align-items: center; gap: 8px; }
+.param-label { font-size: 11px; text-transform: uppercase; color: #999; width: 140px; flex-shrink: 0; }
+.param-selector { font-family: monospace; }
+.param-value { color: #555; }
+.param-input-wrap .param-name-input { flex: 1; }
+
 /* ---------------------------------------- forms */
 .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
 .field > span { font-size: 13.5px; font-weight: 600; color: var(--ink); }
